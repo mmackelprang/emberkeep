@@ -20,7 +20,8 @@
     "privacy": "node scripts/privacy-check.mjs",
     "check": "npm run lint && npm run typecheck && npm run test && npm run compare-art && npm run privacy",
     "seed": "node scripts/seed.mjs",
-    "compare-art": "node scripts/compare-art.mjs"
+    "compare-art": "node scripts/compare-art.mjs",
+    "invite": "node scripts/invite.mjs"
   },
   "dependencies": {
     "hono": "^5.0.5",

@@ -46,12 +46,13 @@ Seeding only runs on an empty database: it refuses if the database already has s
 Run once per person, and send each link privately (in person, or in a private message):
 
 ```sh
-npm run invite -- --remote --role hero --name "Hero"
-npm run invite -- --remote --role parent --name "Parent A"
-npm run invite -- --remote --role grandparent --name "Grandma"
+SITE=https://emberkeep.<your-account>.workers.dev
+npm run invite -- --remote --yes --site $SITE --role hero --name "Hero"
+npm run invite -- --remote --yes --site $SITE --role parent --name "Parent A"
+npm run invite -- --remote --yes --site $SITE --role grandparent --name "Grandma"
 ```
 
-Each prints `https://<your-site>/#join=<token>` once. Only a hash is stored. For the hero, open the link on their tablet and bookmark the page after it signs in.
+Each prints `https://<your-site>/#join=<token>` once. Only a hash is stored. Use the names people will see in the app; they live only in your database. To try it locally first, leave out `--remote --yes --site`; links then point at `http://localhost:5173`. For the hero, open the link on their tablet and bookmark the page after it signs in.
 
 ## Backups
 

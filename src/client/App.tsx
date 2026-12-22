@@ -1,27 +1,36 @@
 import { useEffect, useState } from "preact/hooks";
-import type { MetaResponse } from "../shared/api.ts";
+import { exchangeToken, loadState, signOut, type Loaded } from "./api.ts";
+import { takeJoinToken } from "./join.ts";
 
-type Load = { state: "loading" } | { state: "ready"; meta: MetaResponse } | { state: "failed" };
+type View = { kind: "loading" } | Loaded;
 
 export function App() {
-  const [load, setLoad] = useState<Load>({ state: "loading" });
+  const [view, setView] = useState<View>({ kind: "loading" });
 
   useEffect(() => {
-    fetch("/api/meta")
-      .then((r) => (r.ok ? (r.json() as Promise<MetaResponse>) : Promise.reject(new Error(String(r.status)))))
-      .then((meta) => {
-        document.title = meta.title;
-        setLoad({ state: "ready", meta });
-      })
-      .catch(() => setLoad({ state: "failed" }));
+    const start = async () => {
+      const token = takeJoinToken(location, history);
+      if (token) await exchangeToken(token).catch(() => false);
+      const loaded = await loadState();
+      if (loaded.kind === "signed-in") document.title = loaded.state.title;
+      setView(loaded);
+    };
+    void start();
   }, []);
 
-  if (load.state === "loading") return <p>Loading.</p>;
-  if (load.state === "failed") return <p>Couldn't reach the server. Try again in a minute.</p>;
+  if (view.kind === "loading") return <p>Loading.</p>;
+  if (view.kind === "offline") return <p>Couldn't reach the server. Try again in a minute.</p>;
+  if (view.kind === "signed-out") return <p>Ask your family for your link.</p>;
+  const { me, title } = view.state;
   return (
     <>
-      <h1>{load.meta.title}</h1>
-      <p>Skeleton running. Database has {load.meta.migrations} migration(s) applied.</p>
+      <h1>{title}</h1>
+      <p>
+        Signed in as {me.name} ({me.role}).
+      </p>
+      <button type="button" onClick={() => void signOut().then(() => setView({ kind: "signed-out" }))}>
+        Sign out on this device
+      </button>
     </>
   );
 }

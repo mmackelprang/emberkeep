@@ -1,9 +1,24 @@
 import { Hono } from "hono";
 import { routePath } from "hono/route";
-import type { ErrorResponse, MetaResponse } from "../shared/api.ts";
-import { DEFAULT_GAME_TITLE } from "../shared/defaults.ts";
+import { fail } from "./errors.ts";
+import { guard, type RouteDef } from "./policy.ts";
+import { peopleRoutes } from "./routes/people.ts";
+import { sessionRoutes } from "./routes/session.ts";
+import { stateRoutes } from "./routes/state.ts";
+import { loadSession } from "./session.ts";
+import type { AppEnv } from "./types.ts";
 
-export const app = new Hono<{ Bindings: Env }>().basePath("/api");
+export const ROUTES: readonly RouteDef[] = [...sessionRoutes, ...stateRoutes, ...peopleRoutes];
+
+export const app = new Hono<AppEnv>().basePath("/api");
+
+// Logs hold method, route pattern, status and duration. Never bodies, names, query strings,
+// tokens or cookies (docs/SPEC.md section 3).
+app.use("*", async (c, next) => {
+  const started = Date.now();
+  await next();
+  console.log(JSON.stringify({ method: c.req.method, route: routePath(c, -1), status: c.res.status, ms: Date.now() - started }));
+});
 
 app.use("*", async (c, next) => {
   await next();
@@ -13,21 +28,21 @@ app.use("*", async (c, next) => {
   c.header("X-Content-Type-Options", "nosniff");
 });
 
-// Milestone 0: proves the Worker can read from D1. Safe for anyone: no family data.
-app.get("/meta", async (c) => {
-  const [settings, migrations] = await c.env.DB.batch([
-    c.env.DB.prepare("SELECT game_title FROM settings WHERE id = 1"),
-    c.env.DB.prepare("SELECT count(*) AS n FROM d1_migrations"),
-  ]);
-  const title = (settings?.results[0] as { game_title?: string } | undefined)?.game_title ?? DEFAULT_GAME_TITLE;
-  const n = (migrations?.results[0] as { n?: number } | undefined)?.n ?? 0;
-  return c.json<MetaResponse>({ title, migrations: n });
+// Reject changes whose Origin isn't the site's own.
+app.use("*", async (c, next) => {
+  if (c.req.method !== "GET" && c.req.method !== "HEAD" && c.req.header("Origin") !== new URL(c.req.url).origin)
+    return fail(c, 403, "bad_origin", "That request didn't come from this site.");
+  return next();
 });
 
-app.notFound((c) => c.json<ErrorResponse>({ error: "not_found", message: "Nothing here." }, 404));
+app.use("*", loadSession);
 
-// Never echo the error: it could hold family data. Log only route and status (SPEC section 3).
+for (const r of ROUTES) app.on(r.method, r.path, guard(r.access), r.handler);
+
+app.notFound((c) => fail(c, 404, "not_found", "Nothing here."));
+
+// Never echo the error: it could hold family data. Log only route and status.
 app.onError((_err, c) => {
   console.error(JSON.stringify({ method: c.req.method, route: routePath(c, -1), status: 500 }));
-  return c.json<ErrorResponse>({ error: "server", message: "Something went wrong. Try again." }, 500);
+  return fail(c, 500, "server", "Something went wrong. Try again.");
 });

@@ -120,7 +120,9 @@ JSON under `/api`. Validate every body with a schema and cap text at 140 charact
 | `POST /api/trips`, `DELETE /api/trips/:id` | parent, grandparent | |
 | `PUT /api/wishes/:tripId`, `DELETE /api/wishes/:tripId` | hero | |
 | `PATCH /api/settings` | parent | Names, game title, time zone, school break |
+| `GET /api/people` | parent | Active people: id, name, role |
 | `POST /api/people/:id/link` | parent | Replaces a link and returns the new one once |
+| `DELETE /api/people/:id` | parent | Removes someone's access. Not yourself, not the hero (SPEC-REVIEW item 8) |
 
 Each change adds one to `settings.rev`, in the same batch. Use role plus `rev` plus the hero's current day as the ETag, so the screen also refreshes at midnight. The client polls every 30 seconds while visible, again on focus, and right after its own changes.
 
