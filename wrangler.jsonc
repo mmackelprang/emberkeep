@@ -1,0 +1,22 @@
+{
+  // EmberKeep Worker. Config reference: https://developers.cloudflare.com/workers/wrangler/configuration/
+  // Self-hosters: put your own database_id here in your own copy (docs/SELF-HOSTING.md).
+  // Never commit a real id to the public repository.
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "emberkeep",
+  "main": "./src/worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "emberkeep",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "observability": { "enabled": false }
+}

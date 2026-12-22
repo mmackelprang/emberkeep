@@ -1,0 +1,17 @@
+# gate.toml - what `gate` runs in this repo (policy: ~/.agent-gate/POLICY.md for maintainers using agent-gate).
+# Contributors without gate: `npm run check && npm run build` is the same thing.
+
+[gate]
+base = "origin/main"
+push_accepts_changed_max_files = 0
+
+[changed]
+steps = [
+  { name = "check", run = "npm run check" },
+]
+
+[full]
+steps = [
+  { name = "check (lint, types, tests, privacy)", run = "npm run check" },
+  { name = "build", run = "npm run build" },
+]
