@@ -27,7 +27,7 @@ const c = (cs: Colors, i: number): string => {
 };
 
 // Mineral art, generated from constants (allowed into innerHTML, docs/RULES.md).
-const shard = (x: number, y: number, w: number, h: number, a: number, cs: Colors) =>
+export const shard = (x: number, y: number, w: number, h: number, a: number, cs: Colors) =>
   `<g transform="translate(${x} ${y}) rotate(${a})"><path d="M${-w} 0V${-h}L0 ${-h - w * 1.3}V0Z" fill="${c(cs, 0)}"/><path d="M0 0V${-h - w * 1.3}L${w} ${-h}V0Z" fill="${c(cs, 1)}"/><path d="M${-w * .35} 0V${-h - w * .8}L${w * .3} ${-h - w * .85}V0Z" fill="${c(cs, 2)}" opacity=".6"/></g>`;
 
 const ART = {

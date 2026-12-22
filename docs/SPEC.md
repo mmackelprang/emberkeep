@@ -102,12 +102,13 @@ JSON under `/api`. Validate every body with a schema and cap text at 140 charact
 | `POST /api/session` | anyone | Swaps a link token for a session cookie |
 | `DELETE /api/session` | signed in | Signs out |
 | `GET /api/state` | signed in | Everything this person's screens need. Supports `If-None-Match`, returning 304 when nothing changed. |
-| `POST /api/completions` | hero | `{ questId }` |
-| `POST /api/completions/:id/approve`, `/return` | parent | |
+| `POST /api/completions` | hero | `{ questId }`. Sending twice the same day is harmless |
+| `POST /api/breather` | hero | Finishing the 64 seconds sends the breather quest, if it is on and unsent today. Leaving early never calls it |
+| `POST /api/completions/:id/approve`, `/return` | parent | Deciding twice, or two parents at once, pays once. Sending back costs nothing |
 | `POST /api/quests`, `PATCH /api/quests/:id` | parent | Create; edit, pause, make private |
-| `POST /api/quests/:id/master` | parent | |
-| `POST /api/rewards`, `DELETE /api/rewards/:id` | parent | |
-| `POST /api/claims` | hero | `{ rewardId }` |
+| `POST /api/quests/:id/master` | parent | Only after 20 approvals |
+| `POST /api/rewards`, `DELETE /api/rewards/:id` | parent | `{ name, cost }`, cost 1 to 999. Removing keeps the row for past claims |
+| `POST /api/claims` | hero | `{ rewardId, requestId }`. Only if the balance covers it; a retry with the same `requestId` spends once |
 | `POST /api/claims/:id/given` | parent | |
 | `POST /api/cards` | hero | `{ cardId }`, must be one of the three offered |
 | `PUT /api/dragon` | hero | `{ skin }`, must be owned |

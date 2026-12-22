@@ -2,13 +2,20 @@ import { Hono } from "hono";
 import { routePath } from "hono/route";
 import { fail } from "./errors.ts";
 import { guard, type RouteDef } from "./policy.ts";
+import { completionRoutes } from "./routes/completions.ts";
 import { peopleRoutes } from "./routes/people.ts";
+import { questRoutes } from "./routes/quests.ts";
+import { rewardRoutes } from "./routes/rewards.ts";
+import { settingsRoutes } from "./routes/settings.ts";
 import { sessionRoutes } from "./routes/session.ts";
 import { stateRoutes } from "./routes/state.ts";
 import { loadSession } from "./session.ts";
+import { BadRequest } from "./validate.ts";
 import type { AppEnv } from "./types.ts";
 
-export const ROUTES: readonly RouteDef[] = [...sessionRoutes, ...stateRoutes, ...peopleRoutes];
+export const ROUTES: readonly RouteDef[] = [
+  ...sessionRoutes, ...stateRoutes, ...completionRoutes, ...questRoutes, ...rewardRoutes, ...settingsRoutes, ...peopleRoutes,
+];
 
 export const app = new Hono<AppEnv>().basePath("/api");
 
@@ -42,7 +49,9 @@ for (const r of ROUTES) app.on(r.method, r.path, guard(r.access), r.handler);
 app.notFound((c) => fail(c, 404, "not_found", "Nothing here."));
 
 // Never echo the error: it could hold family data. Log only route and status.
-app.onError((_err, c) => {
+app.onError((err, c) => {
+  // Our own validation messages are safe to show: they never include what was sent.
+  if (err instanceof BadRequest) return fail(c, 400, "bad_request", err.message);
   console.error(JSON.stringify({ method: c.req.method, route: routePath(c, -1), status: 500 }));
   return fail(c, 500, "server", "Something went wrong. Try again.");
 });
