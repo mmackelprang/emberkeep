@@ -2,9 +2,17 @@
 import { expect, it } from "vitest";
 import { takeJoinToken } from "../src/client/join.ts";
 
+// Like a browser: replaceState changes location straight away.
 const fake = (hash: string) => {
   const calls: string[] = [];
-  return { loc: { hash, pathname: "/", search: "" }, hist: { replaceState: (_d: unknown, _u: string, url: string) => void calls.push(url) }, calls };
+  const loc = { hash, pathname: "/", search: "" };
+  const hist = {
+    replaceState: (_d: unknown, _u: string, url: string) => {
+      calls.push(url);
+      loc.hash = "";
+    },
+  };
+  return { loc, hist, calls };
 };
 
 it("takes the token and clears the address bar", () => {

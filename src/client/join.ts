@@ -10,8 +10,9 @@ interface Hist { replaceState(data: unknown, unused: string, url: string): void 
  * null: there was no join link. "": there was one, but it's malformed (still cleared).
  */
 export const takeJoinToken = (loc: Loc, hist: Hist): string | null => {
-  if (!loc.hash.startsWith("#join=")) return null;
+  const hash = loc.hash; // read first: in a browser, location changes as soon as replaceState runs
+  if (!hash.startsWith("#join=")) return null;
   hist.replaceState(null, "", loc.pathname + loc.search);
-  const token = loc.hash.slice("#join=".length);
+  const token = hash.slice("#join=".length);
   return /^[A-Za-z0-9_-]{43}$/.test(token) ? token : "";
 };
