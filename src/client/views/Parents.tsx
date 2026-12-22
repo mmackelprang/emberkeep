@@ -7,6 +7,7 @@ import type { LinkResponse, Me, ParentQuest, ParentState, PeopleResponse } from 
 import type { QuestKind } from "../../shared/rules.ts";
 import { send, type Result } from "../net.ts";
 import { Alert, useForm } from "../parts.tsx";
+import { Memes, Messages, TextForm } from "../talk.tsx";
 
 type Refresh = () => Promise<void>;
 const KIND_LABEL: Record<QuestKind, string> = { day: "Daily", school: "School days", side: "Side" };
@@ -301,6 +302,32 @@ export const Parents = ({ s, refresh }: { s: ParentState; refresh: Refresh }) =>
           </section>
         </div>
         <div>
+          <section>
+            <h2>Things to ask about</h2>
+            {s.feed.length ? (
+              s.feed.slice(0, 6).map((e) => (
+                <div class="row" key={e.id}>
+                  <div>
+                    {e.ask ? <h3>{e.ask}</h3> : null}
+                    <p class="small">{e.text}</p>
+                  </div>
+                </div>
+              ))
+            ) : (
+              <p>Nothing yet.</p>
+            )}
+          </section>
+          <section>
+            <h2>Send a message</h2>
+            <TextForm id="pmsg" label={`Message to ${s.settings.heroName}`} placeholder="Proud of you today." button="Send" path="/messages" after={after} />
+          </section>
+          <Messages list={s.messages} title="All messages" />
+          {s.memes.length ? (
+            <section>
+              <h2>Meme exams</h2>
+              <Memes list={s.memes} who="parent" after={after} />
+            </section>
+          ) : null}
           <AddQuest after={after} />
           <Rewards s={s} after={after} />
           <Settings s={s} after={after} />

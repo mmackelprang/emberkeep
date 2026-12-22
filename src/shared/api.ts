@@ -54,6 +54,14 @@ export interface HeroQuest {
   today: "sent" | "approved" | null;
 }
 
+/** A feed entry: what happened, and a question to ask the hero about it. */
+export interface FeedEntry { id: number; kind: string; text: string; ask: string; at: string }
+
+export type MemeVerdict = "correct" | "close" | "no";
+export interface MemeView { id: number; text: string; guess: string | null; guessedBy: string | null; verdict: MemeVerdict | null; at: string }
+
+export interface MessageView { id: number; from: string; text: string; at: string }
+
 export interface HeroState {
   role: "hero";
   me: Me;
@@ -70,6 +78,8 @@ export interface HeroState {
   rewards: RewardView[];
   claimsWaiting: { id: number; name: string }[];
   picksAvailable: number;
+  messages: MessageView[];
+  memes: MemeView[];
 }
 
 export interface ParentQuest {
@@ -113,6 +123,10 @@ export interface ParentState {
   claimsToGive: { id: number; name: string; claimedAt: string }[];
   quests: ParentQuest[];
   rewards: RewardView[];
+  /** Every kind, including parents-only ones such as link_replaced. */
+  feed: FeedEntry[];
+  messages: MessageView[];
+  memes: MemeView[];
 }
 
 export interface GrandparentState {
@@ -122,7 +136,14 @@ export interface GrandparentState {
   heroName: string;
   dragonName: string;
   dragonSkin: SkinId;
+  /** Day N since the game started, in the hero's time zone (SPEC-REVIEW item 12). */
+  dayNumber: number;
   progress: ProgressView;
+  /** Shared entries only: quest entries follow the quest's current private flag. */
+  feed: FeedEntry[];
+  memes: MemeView[];
+  /** Only the messages this grandparent sent. */
+  sent: MessageView[];
 }
 
 export type StateResponse = HeroState | ParentState | GrandparentState;

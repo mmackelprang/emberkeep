@@ -114,10 +114,10 @@ JSON under `/api`. Validate every body with a schema and cap text at 140 charact
 | `PUT /api/dragon` | hero | `{ skin }`, must be owned |
 | `PUT /api/board` | hero | All sticker positions, last write wins |
 | `POST /api/notes` | hero | Food field note |
-| `POST /api/memes` | hero | |
-| `POST /api/memes/:id/guess` | grandparent | |
-| `POST /api/memes/:id/verdict` | hero | |
-| `POST /api/messages` | parent, grandparent | |
+| `POST /api/memes` | hero | `{ text }` |
+| `POST /api/memes/:id/guess` | grandparent | `{ text }`. The first guess wins and locks the meme; a later one gets 409 |
+| `POST /api/memes/:id/verdict` | hero | `{ verdict }`: `correct`, `close` or `no`, once, after a guess |
+| `POST /api/messages` | parent, grandparent | `{ text }`. The sender is whoever is signed in. The hero and parents read every message; a grandparent reads only their own |
 | `POST /api/trips`, `DELETE /api/trips/:id` | parent, grandparent | |
 | `PUT /api/wishes/:tripId`, `DELETE /api/wishes/:tripId` | hero | |
 | `PATCH /api/settings` | parent | Names, game title, time zone, school break |

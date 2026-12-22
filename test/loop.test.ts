@@ -224,6 +224,6 @@ describe("grandparents", () => {
   it("never get a quest list, waiting list or rewards", async () => {
     await send(1);
     const g = await state(f.grandparent);
-    expect(Object.keys(g).sort()).toEqual(["dragonName", "dragonSkin", "heroName", "me", "progress", "role", "title"]);
+    expect(Object.keys(g).sort()).toEqual(["dayNumber", "dragonName", "dragonSkin", "feed", "heroName", "me", "memes", "progress", "role", "sent", "title"]);
   });
 });

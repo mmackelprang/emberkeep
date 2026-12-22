@@ -7,6 +7,7 @@ import { peopleRoutes } from "./routes/people.ts";
 import { questRoutes } from "./routes/quests.ts";
 import { rewardRoutes } from "./routes/rewards.ts";
 import { settingsRoutes } from "./routes/settings.ts";
+import { talkRoutes } from "./routes/talk.ts";
 import { sessionRoutes } from "./routes/session.ts";
 import { stateRoutes } from "./routes/state.ts";
 import { loadSession } from "./session.ts";
@@ -14,7 +15,7 @@ import { BadRequest } from "./validate.ts";
 import type { AppEnv } from "./types.ts";
 
 export const ROUTES: readonly RouteDef[] = [
-  ...sessionRoutes, ...stateRoutes, ...completionRoutes, ...questRoutes, ...rewardRoutes, ...settingsRoutes, ...peopleRoutes,
+  ...sessionRoutes, ...stateRoutes, ...completionRoutes, ...questRoutes, ...rewardRoutes, ...settingsRoutes, ...talkRoutes, ...peopleRoutes,
 ];
 
 export const app = new Hono<AppEnv>().basePath("/api");

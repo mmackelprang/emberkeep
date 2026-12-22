@@ -18,12 +18,13 @@ export interface Settings {
   dragonName: string;
   dragonSkin: SkinId;
   schoolBreak: boolean;
+  startedOn: string;
 }
 
-interface SettingsRow { rev: number; timezone: string; game_title: string; hero_name: string; dragon_name: string; dragon_skin: string; school_break: number }
+interface SettingsRow { started_on: string; rev: number; timezone: string; game_title: string; hero_name: string; dragon_name: string; dragon_skin: string; school_break: number }
 
 export const readSettings = async (db: DB): Promise<Settings> => {
-  const r = await db.prepare("SELECT rev, timezone, game_title, hero_name, dragon_name, dragon_skin, school_break FROM settings WHERE id = 1").first<SettingsRow>();
+  const r = await db.prepare("SELECT started_on, rev, timezone, game_title, hero_name, dragon_name, dragon_skin, school_break FROM settings WHERE id = 1").first<SettingsRow>();
   return {
     seeded: r !== null,
     rev: r?.rev ?? 0,
@@ -33,6 +34,7 @@ export const readSettings = async (db: DB): Promise<Settings> => {
     dragonName: r?.dragon_name ?? "Vesper",
     dragonSkin: SKIN_IDS.find((s) => s === r?.dragon_skin) ?? "agate",
     schoolBreak: r?.school_break === 1,
+    startedOn: r?.started_on ?? "",
   };
 };
 

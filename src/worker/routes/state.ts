@@ -5,12 +5,13 @@
 import type { GrandparentState, HeroQuest, HeroState, Me, ParentState, StateResponse } from "../../shared/api.ts";
 import { isSkill, progressView, readSettings, readTotals, today, type Settings, type Totals } from "../game.ts";
 import type { RouteDef } from "../policy.ts";
-import { canSend, payout, picksEarned, questListed, type QuestKind } from "../../shared/rules.ts";
+import { canSend, dayNumber, payout, picksEarned, questListed, type QuestKind } from "../../shared/rules.ts";
+import { allMessages, feedFor, memesQuery, sentBy, toFeed, toMemes, toMessages } from "../feed.ts";
 
 type DB = D1Database;
 
 const heroState = async (db: DB, me: Me, s: Settings, t: Totals, day: string): Promise<HeroState> => {
-  const [quests, rewards, claims, picks] = await db.batch([
+  const [quests, rewards, claims, picks, messages, memes] = await db.batch([
     db.prepare(
       `SELECT q.id, q.name, q.skill, q.kind, q.slug,
         (SELECT c.status FROM completions c WHERE c.quest_id = q.id AND c.day = ? AND c.status <> 'returned' LIMIT 1) AS today
@@ -19,6 +20,8 @@ const heroState = async (db: DB, me: Me, s: Settings, t: Totals, day: string): P
     db.prepare("SELECT id, name, cost FROM rewards WHERE active = 1 ORDER BY cost, id"),
     db.prepare("SELECT id, name FROM claims WHERE given_at IS NULL ORDER BY id"),
     db.prepare("SELECT count(*) AS n FROM card_picks"),
+    allMessages(db),
+    memesQuery(db),
   ]);
   type QRow = { id: number; name: string; skill: string; kind: QuestKind; slug: string | null; today: "sent" | "approved" | null };
   const rows = (quests?.results ?? []) as QRow[];
@@ -39,11 +42,13 @@ const heroState = async (db: DB, me: Me, s: Settings, t: Totals, day: string): P
     rewards: (rewards?.results ?? []) as HeroState["rewards"],
     claimsWaiting: (claims?.results ?? []) as HeroState["claimsWaiting"],
     picksAvailable: Math.max(0, picksEarned(t.steps) - ((picks?.results[0] as { n: number } | undefined)?.n ?? 0)),
+    messages: toMessages(messages?.results ?? []),
+    memes: toMemes(memes?.results ?? []),
   };
 };
 
 const parentState = async (db: DB, me: Me, s: Settings, t: Totals, day: string): Promise<ParentState> => {
-  const [waiting, claims, quests, rewards] = await db.batch([
+  const [waiting, claims, quests, rewards, feed, messages, memes] = await db.batch([
     db.prepare("SELECT c.id, q.name AS questName, q.skill, c.day FROM completions c JOIN quests q ON q.id = c.quest_id WHERE c.status = 'sent' ORDER BY c.sent_at, c.id"),
     db.prepare("SELECT id, name, claimed_at AS claimedAt FROM claims WHERE given_at IS NULL ORDER BY id"),
     db.prepare(
@@ -52,6 +57,9 @@ const parentState = async (db: DB, me: Me, s: Settings, t: Totals, day: string):
        FROM quests q ORDER BY q.mastered_at IS NOT NULL, q.id`,
     ),
     db.prepare("SELECT id, name, cost FROM rewards WHERE active = 1 ORDER BY cost, id"),
+    feedFor(db, "parent"),
+    allMessages(db),
+    memesQuery(db),
   ]);
   type W = { id: number; questName: string; skill: string; day: string };
   type Q = { id: number; name: string; skill: string; kind: QuestKind; private: number; active: number; mastered: number; breather: number | null; approvals: number };
@@ -70,20 +78,30 @@ const parentState = async (db: DB, me: Me, s: Settings, t: Totals, day: string):
       approvals: q.approvals, mastered: q.mastered === 1, breather: q.breather === 1,
     })),
     rewards: (rewards?.results ?? []) as ParentState["rewards"],
+    feed: toFeed(feed?.results ?? []),
+    messages: toMessages(messages?.results ?? []),
+    memes: toMemes(memes?.results ?? []),
   };
 };
 
-// Grandparents see progress only. No quest list, ever (docs/SPEC.md section 2). Milestone 4 adds
-// their feed, messages and memes.
-const grandparentState = (me: Me, s: Settings, t: Totals): GrandparentState => ({
-  role: "grandparent",
-  me,
-  title: s.gameTitle,
-  heroName: s.heroName,
-  dragonName: s.dragonName,
-  dragonSkin: s.dragonSkin,
-  progress: progressView(t),
-});
+// Grandparents: progress, shared feed entries, memes and their own messages. No quest list, ever,
+// and never food notes (docs/SPEC.md section 2).
+const grandparentState = async (db: DB, me: Me, s: Settings, t: Totals, day: string): Promise<GrandparentState> => {
+  const [feed, memes, sent] = await db.batch([feedFor(db, "grandparent"), memesQuery(db), sentBy(db, me.id)]);
+  return {
+    role: "grandparent",
+    me,
+    title: s.gameTitle,
+    heroName: s.heroName,
+    dragonName: s.dragonName,
+    dragonSkin: s.dragonSkin,
+    dayNumber: s.startedOn ? Math.max(1, dayNumber(s.startedOn, day)) : 1,
+    progress: progressView(t),
+    feed: toFeed(feed?.results ?? []),
+    memes: toMemes(memes?.results ?? []),
+    sent: toMessages(sent?.results ?? []),
+  };
+};
 
 export const stateRoutes: RouteDef[] = [
   {
@@ -105,7 +123,7 @@ export const stateRoutes: RouteDef[] = [
       const body: StateResponse =
         person.role === "hero" ? await heroState(c.env.DB, me, s, t, day)
         : person.role === "parent" ? await parentState(c.env.DB, me, s, t, day)
-        : grandparentState(me, s, t);
+        : await grandparentState(c.env.DB, me, s, t, day);
       c.header("ETag", etag);
       return c.json(body);
     },
