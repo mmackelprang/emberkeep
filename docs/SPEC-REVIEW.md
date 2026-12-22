@@ -4,7 +4,7 @@ Done before any production code, as `docs/HANDOFF.md` asks. Each item has a prop
 
 ## Contradictions
 
-Resolved in milestone 1 with the proposed answer, pending the owner's decision: items 1, 5 and 6.
+Resolved with the proposed answer, pending the owner's decision: items 1, 5 and 6 (milestone 1); items 8, 9 and 13 (milestone 2: removal, link replacement by either parent, and a D1-based rate limit of 10 sign-in attempts a minute per address). Item 9's feed record of replacements is not built: the feed has no parents-only entries yet.
 
 1. **Stickers run out before the dragon grows up (M1).** SPEC section 4 gives one sticker per skill level gained, "in the order of `STK`", and the prototype's `STK` has 12. Guardian needs total level 16, which is 15 levels gained, and Ancient needs 31. From the 13th level on there is no sticker to give, yet rule 1 says the hero never loses anything.
    *Proposed:* write at least 31 stickers (one per level up to Ancient), and after the list ends, repeat a generic "Level N" sticker so a level always pays one.
