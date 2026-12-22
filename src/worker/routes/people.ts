@@ -30,6 +30,13 @@ export const peopleRoutes: RouteDef[] = [
         c.env.DB.prepare("UPDATE people SET link_hash = ? WHERE id = ? AND active = 1").bind(await sha256Hex(token), id),
         // Replacing a link ends every session that person had, on every device.
         c.env.DB.prepare("DELETE FROM sessions WHERE person_id = ? AND EXISTS (SELECT 1 FROM people WHERE id = ? AND active = 1)").bind(id, id),
+        // Recorded for parents only (SPEC-REVIEW item 9). Feed readers list the kinds they show,
+        // and only the parents' view lists link_replaced.
+        c.env.DB.prepare(
+          `INSERT INTO feed (kind, body, ask, created_at)
+           SELECT 'link_replaced', me.name || ' replaced ' || them.name || '''s link', '', ?
+           FROM people me, people them WHERE me.id = ? AND them.id = ? AND them.active = 1`,
+        ).bind(new Date().toISOString(), c.get("person")?.id ?? 0, id),
         c.env.DB.prepare(BUMP_REV),
       ]);
       if (!updated?.meta.changes) return fail(c, 404, "not_found", "No such person.");

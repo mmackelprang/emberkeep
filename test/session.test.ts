@@ -126,10 +126,19 @@ describe("replacing a link", () => {
     expect(await me(parentCookie)).toMatchObject({ id: parent.id });
   });
 
+  it("records the replacement in a parents-only feed entry (SPEC-REVIEW item 9)", async () => {
+    const parent = await addPerson("parent", "Parent A");
+    const hero = await addPerson("hero", "Hero");
+    await call("POST", `/api/people/${hero.id}/link`, { cookie: await signIn(parent) });
+    const rows = await env.DB.prepare("SELECT kind, body FROM feed").all<{ kind: string; body: string }>();
+    expect(rows.results).toEqual([{ kind: "link_replaced", body: "Parent A replaced Hero's link" }]);
+  });
+
   it("answers 404 for someone who doesn't exist", async () => {
     const cookie = await signIn(await addPerson("parent"));
     expect((await call("POST", "/api/people/9999/link", { cookie })).status).toBe(404);
     expect((await call("POST", "/api/people/abc/link", { cookie })).status).toBe(404);
+    expect(await env.DB.prepare("SELECT count(*) AS n FROM feed").first("n")).toBe(0);
   });
 });
 

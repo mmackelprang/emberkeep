@@ -1,10 +1,12 @@
 # Spec review: contradictions and gaps
 
-Done before any production code, as `docs/HANDOFF.md` asks. Each item has a proposed answer. The owner decides; until then, milestones use the proposed answer and say so in the pull request. Items are tagged with the milestone that first needs them.
+Done before any production code, as `docs/HANDOFF.md` asks. Each item has a proposed answer. Items are tagged with the milestone that first needs them.
+
+**Decided 2026-12-22: the owner approved every proposed answer below**, along with the defaults named in the milestone 2 and 3 pull requests. A later change to any of them is a new decision, recorded here.
 
 ## Contradictions
 
-Resolved with the proposed answer, pending the owner's decision: items 1, 5 and 6 (milestone 1); items 8, 9 and 13 (milestone 2: removal, link replacement by either parent, and a D1-based rate limit of 10 sign-in attempts a minute per address). Item 9's feed record of replacements is not built: the feed has no parents-only entries yet.
+Built so far: items 1, 5 and 6 (milestone 1); items 8, 9 and 13 (milestone 2: removal, link replacement by either parent with a parents-only feed record, and a D1-based rate limit of 10 sign-in attempts a minute per address); items 2, 7, 14, 15, 16 and 18 (milestone 3).
 
 1. **Stickers run out before the dragon grows up (M1).** SPEC section 4 gives one sticker per skill level gained, "in the order of `STK`", and the prototype's `STK` has 12. Guardian needs total level 16, which is 15 levels gained, and Ancient needs 31. From the 13th level on there is no sticker to give, yet rule 1 says the hero never loses anything.
    *Proposed:* write at least 31 stickers (one per level up to Ancient), and after the list ends, repeat a generic "Level N" sticker so a level always pays one.
@@ -39,7 +41,7 @@ Resolved with the proposed answer, pending the owner's decision: items 1, 5 and 
     *Proposed:* the first guess wins and locks the meme. Others see it and wait for the verdict. A separate `meme_guesses` table is a possible later change.
 
 11. **Feed entry kinds (M3 and M4).** `feed.kind` has no list of values.
-    *Proposed:* `quest`, `card`, `story`, `level`, `trip_unlocked`, `wish`, `mastered`. Conversation prompts per skill come from code content, as in the prototype.
+    *Proposed:* `quest`, `card`, `story`, `level`, `stage`, `trip_unlocked`, `wish`, `mastered`, plus `link_replaced`, which only parents see. Every feed reader lists the kinds it shows, so a new kind is hidden until someone decides who sees it. Conversation prompts per skill come from code content, as in the prototype.
 
 12. **"Day N" on the grandparents' page (M4).** The prototype counts days the app was opened. The schema has `settings.started_on`.
     *Proposed:* Day N = days since `started_on` in the hero's time zone, plus one. Nothing that could read as attendance.
