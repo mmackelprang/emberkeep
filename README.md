@@ -46,6 +46,20 @@ cd emberkeep
 2. **Develop locally:** `npm ci`, then `npm run dev`.
 3. **Deploy** to your own free Cloudflare account and send each family member a personal link. See [docs/SELF-HOSTING.md](docs/SELF-HOSTING.md).
 
+## Development
+
+Needs Node.js 22 or newer. No Cloudflare account is needed for local work.
+
+```sh
+npm ci
+git config core.hooksPath .githooks   # privacy check before each commit
+npm run dev                            # applies migrations to a local D1, then serves http://localhost:5173
+npm run check                          # lint, types, tests and the privacy scan (what CI runs)
+npm run build                          # production build into dist/
+```
+
+Local database state lives in `.wrangler/` (gitignored). Delete that folder to start over.
+
 ## Documentation
 
 | Document | For |
