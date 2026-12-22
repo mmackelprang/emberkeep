@@ -1,7 +1,7 @@
 // Messages to the hero, and the meme exam (docs/SPEC.md section 2).
 
 import type { OkResponse } from "../../shared/api.ts";
-import { MEME_VERDICTS } from "../../content/voice.ts";
+import { ASK, MEME_VERDICTS } from "../../content/voice.ts";
 import { fail } from "../errors.ts";
 import { bumpRev } from "../game.ts";
 import type { RouteDef } from "../policy.ts";
@@ -74,7 +74,11 @@ export const talkRoutes: RouteDef[] = [
       const b = await readBody(c);
       onlyKeys(b, ["verdict"]);
       const verdict = oneOf(b.verdict, VERDICTS, "The verdict");
-      const [update] = await c.env.DB.batch([
+      // The feed entry goes first, guarded by the same condition as the update, inside one
+      // transaction: a second, racing verdict finds the meme already marked and writes nothing.
+      const [, update] = await c.env.DB.batch([
+        c.env.DB.prepare("INSERT INTO feed (kind, body, ask, created_at) SELECT 'meme', ?, ?, ? FROM memes WHERE id = ? AND guess IS NOT NULL AND verdict IS NULL")
+          .bind(`Marked a meme exam: ${MEME_VERDICTS[verdict]}`, ASK.meme, new Date().toISOString(), id),
         c.env.DB.prepare("UPDATE memes SET verdict = ? WHERE id = ? AND guess IS NOT NULL AND verdict IS NULL").bind(verdict, id),
         bumpRev(c.env.DB),
       ]);

@@ -41,7 +41,7 @@ Built so far: items 1, 5 and 6 (milestone 1); items 8, 9 and 13 (milestone 2: re
     *Proposed:* the first guess wins and locks the meme. Others see it and wait for the verdict. A separate `meme_guesses` table is a possible later change.
 
 11. **Feed entry kinds (M3 and M4).** `feed.kind` has no list of values.
-    *Proposed:* `quest`, `card`, `story`, `level`, `stage`, `trip_unlocked`, `wish`, `mastered`, plus `link_replaced`, which only parents see. Every feed reader lists the kinds it shows, so a new kind is hidden until someone decides who sees it. Conversation prompts per skill come from code content, as in the prototype.
+    *Proposed:* `quest`, `card`, `story`, `level`, `stage`, `trip_unlocked`, `wish`, `mastered`, `meme` (a meme verdict; owner, 2026-12-22), plus `link_replaced`, which only parents see. Every feed reader lists the kinds it shows, so a new kind is hidden until someone decides who sees it. Conversation prompts per skill come from code content, as in the prototype.
 
 12. **"Day N" on the grandparents' page (M4).** The prototype counts days the app was opened. The schema has `settings.started_on`.
     *Proposed:* Day N = days since `started_on` in the hero's time zone, plus one. Nothing that could read as attendance.

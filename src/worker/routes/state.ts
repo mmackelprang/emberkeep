@@ -6,7 +6,7 @@ import type { GrandparentState, HeroQuest, HeroState, Me, ParentState, StateResp
 import { isSkill, progressView, readSettings, readTotals, today, type Settings, type Totals } from "../game.ts";
 import type { RouteDef } from "../policy.ts";
 import { canSend, dayNumber, payout, picksEarned, questListed, type QuestKind } from "../../shared/rules.ts";
-import { allMessages, feedFor, memesQuery, sentBy, toFeed, toMemes, toMessages } from "../feed.ts";
+import { allMessages, feedFor, memesQuery, grandparentMessages, toFeed, toMemes, toMessages } from "../feed.ts";
 
 type DB = D1Database;
 
@@ -84,10 +84,10 @@ const parentState = async (db: DB, me: Me, s: Settings, t: Totals, day: string):
   };
 };
 
-// Grandparents: progress, shared feed entries, memes and their own messages. No quest list, ever,
+// Grandparents: progress, shared feed entries, memes and the grandparents' messages. No quest list, ever,
 // and never food notes (docs/SPEC.md section 2).
 const grandparentState = async (db: DB, me: Me, s: Settings, t: Totals, day: string): Promise<GrandparentState> => {
-  const [feed, memes, sent] = await db.batch([feedFor(db, "grandparent"), memesQuery(db), sentBy(db, me.id)]);
+  const [feed, memes, messages] = await db.batch([feedFor(db, "grandparent"), memesQuery(db), grandparentMessages(db)]);
   return {
     role: "grandparent",
     me,
@@ -99,7 +99,7 @@ const grandparentState = async (db: DB, me: Me, s: Settings, t: Totals, day: str
     progress: progressView(t),
     feed: toFeed(feed?.results ?? []),
     memes: toMemes(memes?.results ?? []),
-    sent: toMessages(sent?.results ?? []),
+    messages: toMessages(messages?.results ?? []),
   };
 };
 

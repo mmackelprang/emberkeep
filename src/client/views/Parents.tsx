@@ -8,6 +8,7 @@ import type { QuestKind } from "../../shared/rules.ts";
 import { send, type Result } from "../net.ts";
 import { Alert, useForm } from "../parts.tsx";
 import { Memes, Messages, TextForm } from "../talk.tsx";
+import { Completed } from "../Completed.tsx";
 
 type Refresh = () => Promise<void>;
 const KIND_LABEL: Record<QuestKind, string> = { day: "Daily", school: "School days", side: "Side" };
@@ -300,6 +301,7 @@ export const Parents = ({ s, refresh }: { s: ParentState; refresh: Refresh }) =>
               ),
             )}
           </section>
+          <Completed count={s.progress.steps} />
         </div>
         <div>
           <section>

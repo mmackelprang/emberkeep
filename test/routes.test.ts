@@ -13,6 +13,7 @@ const EXPECTED: Record<string, readonly Who[]> = {
   "POST /api/session": ALL,
   "DELETE /api/session": SIGNED_IN,
   "GET /api/state": SIGNED_IN,
+  "GET /api/completed": SIGNED_IN,
   "POST /api/completions": ["hero"],
   "POST /api/breather": ["hero"],
   "POST /api/completions/:id/approve": ["parent"],

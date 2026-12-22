@@ -105,11 +105,13 @@ describe("messages", () => {
     expect((await state<ParentState>(f.parentA)).messages).toHaveLength(2);
   });
 
-  it("grandparents see only what they sent", async () => {
+  it("grandparents read each other's messages, never the parents'", async () => {
     const other = await signIn(await addPerson("grandparent"));
     await call("POST", "/api/messages", { cookie: f.grandparent, body: { text: "Mine" } });
     await call("POST", "/api/messages", { cookie: other, body: { text: "Theirs" } });
-    expect((await state<GrandparentState>(f.grandparent)).sent.map((m) => m.text)).toEqual(["Mine"]);
+    await call("POST", "/api/messages", { cookie: f.parentA, body: { text: "From a parent" } });
+    expect((await state<GrandparentState>(f.grandparent)).messages.map((m) => m.text)).toEqual(["Theirs", "Mine"]);
+    expect((await state<GrandparentState>(other)).messages.map((m) => m.text)).toEqual(["Theirs", "Mine"]);
   });
 
   it("the sender is whoever is signed in, and text is capped at 140", async () => {
@@ -132,6 +134,20 @@ describe("meme exams", () => {
     const p = await state<ParentState>(f.parentA);
     expect(p.memes[0]).toMatchObject({ text: "A cat in a box", guess: "Cats like boxes", verdict: "close", guessedBy: expect.stringMatching(/grandparent/) });
     expect((await state<GrandparentState>(f.grandparent)).memes[0]?.verdict).toBe("close");
+    // The verdict is in the activity feed for everyone, with a question to ask about it.
+    const entry = (await state<GrandparentState>(f.grandparent)).feed.find((e) => e.kind === "meme");
+    expect(entry).toMatchObject({ text: "Marked a meme exam: So close", ask: expect.stringMatching(/meme/) });
+  });
+
+  it("two verdicts at once write one feed entry", async () => {
+    const id = await ask();
+    await call("POST", `/api/memes/${id}/guess`, { cookie: f.grandparent, body: { text: "Hmm" } });
+    const results = await Promise.all([
+      call("POST", `/api/memes/${id}/verdict`, { cookie: f.hero, body: { verdict: "correct" } }),
+      call("POST", `/api/memes/${id}/verdict`, { cookie: f.hero, body: { verdict: "no" } }),
+    ]);
+    expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
+    expect(await env.DB.prepare("SELECT count(*) AS n FROM feed WHERE kind = 'meme'").first("n")).toBe(1);
   });
 
   it("the first guess wins, even when two arrive at once", async () => {
@@ -151,5 +167,50 @@ describe("meme exams", () => {
     expect((await call("POST", `/api/memes/${id}/verdict`, { cookie: f.hero, body: { verdict: "maybe" } })).status).toBe(400);
     await call("POST", `/api/memes/${id}/verdict`, { cookie: f.hero, body: { verdict: "no" } });
     expect((await call("POST", `/api/memes/${id}/verdict`, { cookie: f.hero, body: { verdict: "correct" } })).status).toBe(409);
+  });
+});
+
+describe("the completed quests list", () => {
+  const completed = async (cookie: string, before?: number) =>
+    json<import("../src/shared/api.ts").CompletedResponse>(await call("GET", `/api/completed${before ? `?before=${before}` : ""}`, { cookie }));
+  const finish = async (questId: number) => {
+    await call("POST", "/api/completions", { cookie: f.hero, body: { questId } });
+    await approveAll();
+  };
+
+  it("lists approved quests newest first; parents also see who approved", async () => {
+    await finish(1); // Daily quest, shared
+    await finish(2); // Side quest, shared
+    const hero = await completed(f.hero);
+    expect(hero.items.map((i) => i.questName)).toEqual(["Side quest", "Daily quest"]);
+    expect(hero.items[0]).toMatchObject({ skill: "heart", xp: 10, embers: 3 });
+    expect(hero.items[0]?.approvedBy).toBeUndefined();
+    expect((await completed(f.parentA)).items[0]?.approvedBy).toMatch(/parent/);
+  });
+
+  it("leaves out sent and returned quests", async () => {
+    await call("POST", "/api/completions", { cookie: f.hero, body: { questId: 1 } });
+    expect((await completed(f.hero)).items).toEqual([]);
+  });
+
+  it("shows grandparents only quests that are shared now", async () => {
+    await finish(1);
+    await finish(2);
+    await call("PATCH", "/api/quests/2", { cookie: f.parentA, body: { private: true } });
+    const g = await completed(f.grandparent);
+    expect(g.items.map((i) => i.questName)).toEqual(["Daily quest"]);
+    expect(g.privateHidden).toBe(true);
+    expect(g.items[0]?.approvedBy).toBeUndefined();
+    expect((await completed(f.hero)).items).toHaveLength(2);
+  });
+
+  it("pages 30 at a time", async () => {
+    const rows = Array.from({ length: 35 }, (_, i) => `(1, '2025-04-${String((i % 28) + 1).padStart(2, "0")}-${i}', 'approved', 'ord', 10, 2, 'x', 'x')`);
+    await env.DB.prepare(`INSERT INTO completions (quest_id, day, status, skill, xp, embers, sent_at, decided_at) VALUES ${rows.join(", ")}`).run();
+    const first = await completed(f.hero);
+    expect([first.items.length, first.more]).toEqual([30, true]);
+    const second = await completed(f.hero, first.items.at(-1)?.id);
+    expect([second.items.length, second.more]).toEqual([5, false]);
+    expect((await call("GET", "/api/completed?before=abc", { cookie: f.hero })).status).toBe(400);
   });
 });

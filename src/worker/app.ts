@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { routePath } from "hono/route";
 import { fail } from "./errors.ts";
 import { guard, type RouteDef } from "./policy.ts";
+import { completedRoutes } from "./routes/completed.ts";
 import { completionRoutes } from "./routes/completions.ts";
 import { peopleRoutes } from "./routes/people.ts";
 import { questRoutes } from "./routes/quests.ts";
@@ -15,7 +16,7 @@ import { BadRequest } from "./validate.ts";
 import type { AppEnv } from "./types.ts";
 
 export const ROUTES: readonly RouteDef[] = [
-  ...sessionRoutes, ...stateRoutes, ...completionRoutes, ...questRoutes, ...rewardRoutes, ...settingsRoutes, ...talkRoutes, ...peopleRoutes,
+  ...sessionRoutes, ...stateRoutes, ...completedRoutes, ...completionRoutes, ...questRoutes, ...rewardRoutes, ...settingsRoutes, ...talkRoutes, ...peopleRoutes,
 ];
 
 export const app = new Hono<AppEnv>().basePath("/api");

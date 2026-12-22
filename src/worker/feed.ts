@@ -6,7 +6,7 @@ import type { FeedEntry, MemeVerdict, MemeView, MessageView } from "../shared/ap
 type DB = D1Database;
 
 /** Kinds grandparents may see. Quest and mastered entries also need the quest to be shared now. */
-export const SHARED_KINDS = ["quest", "card", "story", "level", "stage", "trip_unlocked", "wish", "mastered"] as const;
+export const SHARED_KINDS = ["quest", "card", "story", "level", "stage", "trip_unlocked", "wish", "mastered", "meme"] as const;
 /** Parents see everything a grandparent does, plus parents-only kinds. */
 export const PARENT_KINDS = [...SHARED_KINDS, "link_replaced"] as const;
 
@@ -49,8 +49,8 @@ interface MessageRow { id: number; from_name: string; body: string; created_at: 
 const MESSAGE_SELECT = "SELECT m.id, p.name AS from_name, m.body, m.created_at FROM messages m JOIN people p ON p.id = m.person_id";
 /** Every message, newest first: for the hero and for parents (HANDOFF milestone 4). */
 export const allMessages = (db: DB) => db.prepare(`${MESSAGE_SELECT} ORDER BY m.created_at DESC, m.id DESC LIMIT ${MESSAGE_LIMIT}`);
-/** Only what this person sent: a grandparent never reads the parents' messages. */
-export const sentBy = (db: DB, personId: number) =>
-  db.prepare(`${MESSAGE_SELECT} WHERE m.person_id = ? ORDER BY m.created_at DESC, m.id DESC LIMIT ${MESSAGE_LIMIT}`).bind(personId);
+/** Messages from grandparents: they read each other's, never the parents'. */
+export const grandparentMessages = (db: DB) =>
+  db.prepare(`${MESSAGE_SELECT} WHERE p.role = 'grandparent' ORDER BY m.created_at DESC, m.id DESC LIMIT ${MESSAGE_LIMIT}`);
 export const toMessages = (rows: unknown[]): MessageView[] =>
   (rows as MessageRow[]).map((r) => ({ id: r.id, from: r.from_name, text: r.body, at: r.created_at }));

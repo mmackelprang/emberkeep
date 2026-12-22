@@ -5,6 +5,7 @@ import type { GrandparentState } from "../../shared/api.ts";
 import type { Result } from "../net.ts";
 import { Scene, Skills, Story } from "../parts.tsx";
 import { Memes, Messages, TextForm } from "../talk.tsx";
+import { Completed } from "../Completed.tsx";
 
 export const Grandparents = ({ s, refresh }: { s: GrandparentState; refresh: () => Promise<void> }) => {
   const [say, setSay] = useState<string | null>(null);
@@ -43,6 +44,7 @@ export const Grandparents = ({ s, refresh }: { s: GrandparentState; refresh: () 
               <h2>Your meme exam</h2>
               {s.memes.length ? <Memes list={s.memes} who="grandparent" after={after} /> : <p>No exam yet. Enjoy the peace.</p>}
             </section>
+            <Completed count={s.progress.steps} />
           </div>
           <div>
             <Story progress={s.progress} />
@@ -50,7 +52,7 @@ export const Grandparents = ({ s, refresh }: { s: GrandparentState; refresh: () 
               <h2>Send a message</h2>
               <TextForm id="msg" label={`Message to ${s.heroName}`} placeholder="Tell me about the goose." button="Send" path="/messages" after={after} />
             </section>
-            <Messages list={s.sent} title="You sent" />
+            <Messages list={s.messages} title="From the grandparents" />
           </div>
         </div>
       </div>

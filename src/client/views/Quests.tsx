@@ -6,6 +6,7 @@ import type { HeroQuest, HeroState } from "../../shared/api.ts";
 import { requestId, send } from "../net.ts";
 import { Scene, Skills, Story } from "../parts.tsx";
 import { Breather } from "./Breather.tsx";
+import { Completed } from "../Completed.tsx";
 import { Memes, Messages, TextForm } from "../talk.tsx";
 
 const QuestRow = ({ q, onDone, busy }: { q: HeroQuest; onDone: (id: number) => void; busy: boolean }) => (
@@ -72,6 +73,7 @@ export const Quests = ({ s, refresh }: { s: HeroState; refresh: () => Promise<vo
                 <QuestRow key={q.id} q={q} onDone={done} busy={busy} />
               ))}
             </section>
+            <Completed count={s.progress.steps} />
           </div>
           <div>
             <section class="acts">

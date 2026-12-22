@@ -142,11 +142,32 @@ export interface GrandparentState {
   /** Shared entries only: quest entries follow the quest's current private flag. */
   feed: FeedEntry[];
   memes: MemeView[];
-  /** Only the messages this grandparent sent. */
-  sent: MessageView[];
+  /** Messages from every grandparent, never the parents'. */
+  messages: MessageView[];
 }
 
 export type StateResponse = HeroState | ParentState | GrandparentState;
+
+/** One approved quest, for the completed list. */
+export interface CompletedQuest {
+  id: number;
+  questName: string;
+  skill: SkillId;
+  /** The hero's day it was done, YYYY-MM-DD. */
+  day: string;
+  xp: number;
+  embers: number;
+  /** Parents only: who approved it. */
+  approvedBy?: string;
+}
+
+/** GET /api/completed: newest first, a page at a time. Pass the last id as ?before= for more. */
+export interface CompletedResponse {
+  items: CompletedQuest[];
+  more: boolean;
+  /** Grandparents: private quests are counted elsewhere but never listed. */
+  privateHidden: boolean;
+}
 
 export interface PeopleResponse {
   people: Me[];
