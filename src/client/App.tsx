@@ -1,5 +1,5 @@
 import { useEffect, useState } from "preact/hooks";
-import type { MetaResponse } from "../shared/api";
+import type { MetaResponse } from "../shared/api.ts";
 
 type Load = { state: "loading" } | { state: "ready"; meta: MetaResponse } | { state: "failed" };
 

@@ -14,7 +14,7 @@ cp -r family.example family
 git config core.hooksPath .githooks   # turns on the privacy check before each commit
 ```
 
-Then edit `family/family.json`:
+Then edit `family/family.json`, and load it into your local database with `npm run seed` (it checks the file first and lists every problem it finds):
 
 | Field | What it is |
 |---|---|

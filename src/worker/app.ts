@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { routePath } from "hono/route";
-import type { ErrorResponse, MetaResponse } from "../shared/api";
-import { DEFAULT_GAME_TITLE } from "../shared/defaults";
+import type { ErrorResponse, MetaResponse } from "../shared/api.ts";
+import { DEFAULT_GAME_TITLE } from "../shared/defaults.ts";
 
 export const app = new Hono<{ Bindings: Env }>().basePath("/api");
 
