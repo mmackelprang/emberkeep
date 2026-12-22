@@ -1,0 +1,4 @@
+#!/bin/sh
+# Blocks commits that contain words listed in family/family.json "privateTerms".
+# Enable once per clone:  git config core.hooksPath .githooks
+exec node scripts/privacy-check.mjs --staged

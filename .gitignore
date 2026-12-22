@@ -1,0 +1,17 @@
+node_modules/
+dist/
+coverage/
+.wrangler/
+.dev.vars*
+.env*
+*.local.*
+
+# Your family's own content and settings. Never commit these.
+# Copy family.example/ to family/ and edit there. See docs/CUSTOMIZING.md.
+/family/
+
+# Database files and exports hold private family data
+*.sqlite*
+*.db
+backups/
+export*.sql

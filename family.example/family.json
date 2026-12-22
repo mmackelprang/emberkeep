@@ -1,0 +1,44 @@
+{
+  "$comment": "Template. Copy this folder to family/ (which git ignores) and edit family/family.json. Nothing in family/ is ever committed. See docs/CUSTOMIZING.md.",
+  "gameTitle": "EmberKeep",
+  "heroName": "Hero",
+  "dragonName": "Vesper",
+  "timezone": "America/New_York",
+  "quests": [
+    { "name": "Brush teeth, morning and night", "skill": "vit", "kind": "day", "private": true },
+    { "name": "Start homework within ten minutes", "skill": "lore", "kind": "school", "private": false },
+    { "name": "Ten-minute room reset", "skill": "ord", "kind": "day", "private": false },
+    { "name": "Do one house chore, my choice", "skill": "ord", "kind": "side", "private": false },
+    { "name": "Pack my school bag the night before", "skill": "lore", "kind": "side", "private": false },
+    { "name": "Ask for help when I am stuck", "skill": "lore", "kind": "side", "private": false },
+    { "name": "Use my indoor voice", "skill": "calm", "kind": "side", "private": false },
+    { "slug": "breather", "name": "Take a breather when I need one", "skill": "calm", "kind": "side", "private": false },
+    { "name": "Do one kind thing nobody asked for", "skill": "heart", "kind": "side", "private": false },
+    { "name": "Repair a mistake: say it, fix it", "skill": "heart", "kind": "side", "private": false, "active": false },
+    { "name": "Investigate a food: look, touch, smell or taste", "skill": "vit", "kind": "side", "private": true, "active": false },
+    { "name": "Help choose or make part of a meal", "skill": "ord", "kind": "side", "private": false }
+  ],
+  "rewards": [
+    { "name": "Pick dinner", "cost": 15 },
+    { "name": "30 extra minutes of audiobook", "cost": 12 },
+    { "name": "A grandparent must use a meme correctly on a call", "cost": 20 }
+  ],
+  "tripTiers": {
+    "day": "Close to home",
+    "weekend": "A few hours away",
+    "big": "Somewhere new"
+  },
+  "trips": [
+    { "tier": "day", "name": "Reptile or wildlife center", "details": "The closest thing to meeting dragons. Check whether it needs an appointment." },
+    { "tier": "day", "name": "Aquarium", "details": "Bonus points for anything with tentacles." },
+    { "tier": "weekend", "name": "Gem and mineral show", "details": "Bring a small budget and a strong will.", "endsOn": "2099-12-31" },
+    { "tier": "weekend", "name": "Show cave tour", "details": "Rocks, but indoors and dramatic." },
+    { "tier": "big", "name": "Dig for gems at a public mine", "details": "Many mines run public digs. Reservations are usually required." },
+    { "tier": "big", "name": "Theme park", "details": "The classic." }
+  ],
+  "cardNotes": {},
+  "cardNames": {},
+  "privateTerms": [
+    "Add words that must never be committed: real names, your town, school, street, venues near you."
+  ]
+}
