@@ -19,7 +19,7 @@ Where this and the prototype disagree, this wins. For copy, layout and art, the 
 
 | | Hero | Parent | Grandparent |
 |---|---|---|---|
-| See quests | Active ones | All | Never the list; only shared ones, through the feed |
+| See quests | Active ones | All | Never the list of quests to do; shared ones through the feed and the completed list |
 | Mark a quest done | Yes | No | No |
 | Approve or send back | No | Yes | No |
 | Edit quests, rewards, names, game title, school break | No | Yes | No |
@@ -114,10 +114,11 @@ JSON under `/api`. Validate every body with a schema and cap text at 140 charact
 | `PUT /api/dragon` | hero | `{ skin }`, must be owned |
 | `PUT /api/board` | hero | All sticker positions, last write wins |
 | `POST /api/notes` | hero | Food field note |
-| `POST /api/memes` | hero | |
-| `POST /api/memes/:id/guess` | grandparent | |
-| `POST /api/memes/:id/verdict` | hero | |
-| `POST /api/messages` | parent, grandparent | |
+| `POST /api/memes` | hero | `{ text }` |
+| `POST /api/memes/:id/guess` | grandparent | `{ text }`. The first guess wins and locks the meme; a later one gets 409 |
+| `POST /api/memes/:id/verdict` | hero | `{ verdict }`: `correct`, `close` or `no`, once, after a guess. Writes a `meme` feed entry (owner, 2026-12-22) |
+| `GET /api/completed` | signed in | Approved quests, newest first, 30 a page (`?before=<id>` for more). Hero and parents see all, and parents see who approved. Grandparents see only quests that are shared now (owner, 2026-12-22) |
+| `POST /api/messages` | parent, grandparent | `{ text }`. The sender is whoever is signed in. The hero and parents read every message; grandparents read every grandparent's message, never the parents' (owner, 2026-12-22) |
 | `POST /api/trips`, `DELETE /api/trips/:id` | parent, grandparent | |
 | `PUT /api/wishes/:tripId`, `DELETE /api/wishes/:tripId` | hero | |
 | `PATCH /api/settings` | parent | Names, game title, time zone, school break |

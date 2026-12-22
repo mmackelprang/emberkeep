@@ -6,6 +6,8 @@ import type { HeroQuest, HeroState } from "../../shared/api.ts";
 import { requestId, send } from "../net.ts";
 import { Scene, Skills, Story } from "../parts.tsx";
 import { Breather } from "./Breather.tsx";
+import { Completed } from "../Completed.tsx";
+import { Memes, Messages, TextForm } from "../talk.tsx";
 
 const QuestRow = ({ q, onDone, busy }: { q: HeroQuest; onDone: (id: number) => void; busy: boolean }) => (
   <div class={`row ${q.today === "approved" ? "done" : ""}`}>
@@ -71,6 +73,7 @@ export const Quests = ({ s, refresh }: { s: HeroState; refresh: () => Promise<vo
                 <QuestRow key={q.id} q={q} onDone={done} busy={busy} />
               ))}
             </section>
+            <Completed count={s.progress.steps} />
           </div>
           <div>
             <section class="acts">
@@ -96,6 +99,13 @@ export const Quests = ({ s, refresh }: { s: HeroState; refresh: () => Promise<vo
               {s.claimsWaiting.length ? (
                 <p class="small">Waiting to be handed over: {s.claimsWaiting.map((c) => c.name).join(", ")}.</p>
               ) : null}
+            </section>
+            <Messages list={s.messages.slice(0, 3)} />
+            <section>
+              <h2>Meme exam</h2>
+              <p>Describe a meme. Your grandparents guess what it means. You mark their work.</p>
+              <Memes list={s.memes.slice(0, 5)} who="hero" after={async (r) => { setSay(r.message); await refresh(); }} />
+              <TextForm id="meme" label="New question" placeholder="What is in the meme?" button="Send it" path="/memes" after={async (r) => { setSay(r.ok ? r.message : null); await refresh(); }} />
             </section>
           </div>
         </div>

@@ -36,7 +36,7 @@ const Game = ({ onSignedOut }: { onSignedOut: () => void }) => {
       </nav>
       {stale ? <div class="stale" role="status">Offline. Showing what we had; changes may not save.</div> : null}
       <main id="app">
-        {state.role === "hero" ? <Quests s={state} refresh={refresh} /> : state.role === "parent" ? <Parents s={state} refresh={refresh} /> : <Grandparents s={state} />}
+        {state.role === "hero" ? <Quests s={state} refresh={refresh} /> : state.role === "parent" ? <Parents s={state} refresh={refresh} /> : <Grandparents s={state} refresh={refresh} />}
       </main>
     </>
   );
