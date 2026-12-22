@@ -10,9 +10,21 @@
 
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 
-const CONFIG = "family/family.json";
 const staged = process.argv.includes("--staged");
+
+// In a git worktree, family/ lives only in the main checkout: look there too, so the check
+// never silently passes just because this tree has no family folder.
+const mainCheckout = () => {
+  try {
+    const common = execFileSync("git", ["rev-parse", "--path-format=absolute", "--git-common-dir"], { encoding: "utf8" }).trim();
+    return join(dirname(common), "family", "family.json");
+  } catch {
+    return null;
+  }
+};
+const CONFIG = ["family/family.json", mainCheckout()].find((p) => p && existsSync(p)) ?? "family/family.json";
 
 if (!existsSync(CONFIG)) {
   console.log(`privacy: no ${CONFIG}, nothing to check against.`);

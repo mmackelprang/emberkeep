@@ -31,6 +31,8 @@
     "@cloudflare/vite-plugin": "^1.72.3",
     "@cloudflare/vitest-plugin": "^1.13.2",
     "@eslint/js": "^10.0.1",
+    "@fontsource/atkinson-hyperlegible": "^5.3.1",
+    "@fontsource/grenze": "^5.3.1",
     "eslint": "^10.17.0",
     "globals": "^17.15.1",
     "typescript": "~6.0",
