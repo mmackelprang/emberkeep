@@ -1,6 +1,6 @@
 import { env, exports } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
-import type { MetaResponse } from "../src/shared/api";
+import type { MetaResponse } from "../src/shared/api.ts";
 
 const get = (path: string) => exports.default.fetch(new Request(`https://example.test${path}`));
 

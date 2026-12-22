@@ -48,17 +48,20 @@ cd emberkeep
 
 ## Development
 
-Needs Node.js 22 or newer. No Cloudflare account is needed for local work.
+Needs Node.js 22.18 or newer. No Cloudflare account is needed for local work.
 
 ```sh
 npm ci
 git config core.hooksPath .githooks   # privacy check before each commit
 npm run dev                            # applies migrations to a local D1, then serves http://localhost:5173
+npm run seed                           # loads family/family.json (or the example) into the empty local D1
 npm run check                          # lint, types, tests and the privacy scan (what CI runs)
 npm run build                          # production build into dist/
 ```
 
-Local database state lives in `.wrangler/` (gitignored). Delete that folder to start over.
+Local database state lives in `.wrangler/` (gitignored). Delete that folder, then `npm run dev` and `npm run seed`, to start over.
+
+`npm run compare-art` proves the ported dragon and card art still match the prototype byte for byte (it is part of `npm run check`).
 
 ## Documentation
 

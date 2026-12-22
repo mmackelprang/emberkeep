@@ -6,7 +6,7 @@
   "license": "MIT",
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.18"
   },
   "scripts": {
     "dev": "npm run db:migrate:local && vite dev",
@@ -18,7 +18,9 @@
     "typecheck": "wrangler types && tsc -p tsconfig.worker.json && tsc -p tsconfig.client.json",
     "test": "vitest run",
     "privacy": "node scripts/privacy-check.mjs",
-    "check": "npm run lint && npm run typecheck && npm run test && npm run privacy"
+    "check": "npm run lint && npm run typecheck && npm run test && npm run compare-art && npm run privacy",
+    "seed": "node scripts/seed.mjs",
+    "compare-art": "node scripts/compare-art.mjs"
   },
   "dependencies": {
     "hono": "^5.0.5",

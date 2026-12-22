@@ -6,7 +6,7 @@ EmberKeep runs on one free Cloudflare account per family: a Worker serves the si
 
 ## What you need
 
-- A computer with Node.js 22 or newer and git
+- A computer with Node.js 22.18 or newer and git
 - A free Cloudflare account, with two-factor sign-in turned on
 - Optionally, a GitHub account, to deploy through GitHub Actions with your own approval step
 
@@ -35,11 +35,11 @@ Put the database id it prints into `wrangler.jsonc` in **your own fork or a loca
 
 ```sh
 npx wrangler d1 migrations apply emberkeep --remote
-npm run seed -- --remote --file family/family.json
+npm run seed -- --remote --yes --file family/family.json
 npm run deploy
 ```
 
-Seeding only runs on an empty database.
+Seeding only runs on an empty database: it refuses if the database already has settings or quests. It prints counts, never names.
 
 ## 4. Invite your family
 
