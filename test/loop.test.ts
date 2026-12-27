@@ -221,9 +221,9 @@ describe("settings and polling", () => {
 });
 
 describe("grandparents", () => {
-  it("never get a quest list, waiting list or rewards", async () => {
+  it("never get a quest list, waiting list, rewards, cards, stickers or food notes", async () => {
     await send(1);
     const g = await state(f.grandparent);
-    expect(Object.keys(g).sort()).toEqual(["dayNumber", "dragonName", "dragonSkin", "feed", "heroName", "me", "memes", "messages", "progress", "role", "title"]);
+    expect(Object.keys(g).sort()).toEqual(["dayNumber", "dragonName", "dragonSkin", "feed", "heroName", "me", "memes", "messages", "progress", "role", "title", "trips"]);
   });
 });

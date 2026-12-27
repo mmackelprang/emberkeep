@@ -1,18 +1,25 @@
 // The grandparents' page, ported from the prototype: progress, things to ask about, the meme
-// exam, the story and a message form. Trips arrive in milestone 5.
+// exam, the story, a message form, and the trips list, which grandparents edit.
 import { useState } from "preact/hooks";
 import type { GrandparentState } from "../../shared/api.ts";
-import type { Result } from "../net.ts";
-import { Scene, Skills, Story } from "../parts.tsx";
+import { send, type Result } from "../net.ts";
+import { Alert, Scene, Skills, Story } from "../parts.tsx";
+import { AddTrip, TripList } from "../trips.tsx";
 import { Memes, Messages, TextForm } from "../talk.tsx";
 import { Completed } from "../Completed.tsx";
 
 export const Grandparents = ({ s, refresh }: { s: GrandparentState; refresh: () => Promise<void> }) => {
   const [say, setSay] = useState<string | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
   const after = async (r: Result) => {
     if (r.ok) setSay(r.message);
     await refresh();
   };
+  const tripAct = (method: "PUT" | "DELETE", path: string) =>
+    void send(method, path).then((r) => {
+      setProblem(r.ok ? null : r.message);
+      return after(r);
+    });
   return (
     <>
       <Scene skin={s.dragonSkin} progress={s.progress} dragonName={s.dragonName} say="" />
@@ -55,6 +62,11 @@ export const Grandparents = ({ s, refresh }: { s: GrandparentState; refresh: () 
             <Messages list={s.messages} title="From the grandparents" />
           </div>
         </div>
+        <h1 id="trips">Trips</h1>
+        <p>Every approved quest counts toward all three, and progress never goes down. Edit this list to match what you want to offer. Check hours and prices before promising a date.</p>
+        <Alert text={problem} />
+        <TripList trips={s.trips} mode="editor" act={tripAct} />
+        <AddTrip after={after} />
       </div>
     </>
   );

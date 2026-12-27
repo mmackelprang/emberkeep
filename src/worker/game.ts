@@ -3,6 +3,7 @@
 
 import { SKIN_IDS, type SkinId } from "../content/dragon.ts";
 import { SKILL_IDS, type SkillId } from "../content/skills.ts";
+import type { TripTier } from "../content/trips.ts";
 import type { ProgressView } from "../shared/api.ts";
 import { DEFAULT_GAME_TITLE } from "../shared/defaults.ts";
 import { dragonStage, emberBalance, heroDay, skillLevel, storyPartsUnlocked, totalLevel, xpToLeave, type SkillXp } from "../shared/rules.ts";
@@ -19,12 +20,18 @@ export interface Settings {
   dragonSkin: SkinId;
   schoolBreak: boolean;
   startedOn: string;
+  /** The optional food field notes module (SPEC section 10), off by default. */
+  foodNotes: boolean;
+  tierLabels: Record<TripTier, string>;
 }
 
-interface SettingsRow { started_on: string; rev: number; timezone: string; game_title: string; hero_name: string; dragon_name: string; dragon_skin: string; school_break: number }
+interface SettingsRow {
+  started_on: string; rev: number; timezone: string; game_title: string; hero_name: string; dragon_name: string; dragon_skin: string; school_break: number;
+  food_notes: number; tier_day_label: string; tier_weekend_label: string; tier_big_label: string;
+}
 
 export const readSettings = async (db: DB): Promise<Settings> => {
-  const r = await db.prepare("SELECT started_on, rev, timezone, game_title, hero_name, dragon_name, dragon_skin, school_break FROM settings WHERE id = 1").first<SettingsRow>();
+  const r = await db.prepare("SELECT started_on, rev, timezone, game_title, hero_name, dragon_name, dragon_skin, school_break, food_notes, tier_day_label, tier_weekend_label, tier_big_label FROM settings WHERE id = 1").first<SettingsRow>();
   return {
     seeded: r !== null,
     rev: r?.rev ?? 0,
@@ -35,6 +42,8 @@ export const readSettings = async (db: DB): Promise<Settings> => {
     dragonSkin: SKIN_IDS.find((s) => s === r?.dragon_skin) ?? "agate",
     schoolBreak: r?.school_break === 1,
     startedOn: r?.started_on ?? "",
+    foodNotes: r?.food_notes === 1,
+    tierLabels: { day: r?.tier_day_label ?? "", weekend: r?.tier_weekend_label ?? "", big: r?.tier_big_label ?? "" },
   };
 };
 
