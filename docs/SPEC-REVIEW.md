@@ -6,7 +6,9 @@ Done before any production code, as `docs/HANDOFF.md` asks. Each item has a prop
 
 ## Contradictions
 
-Built so far: items 1, 5 and 6 (milestone 1); items 8, 9 and 13 (milestone 2: removal, link replacement by either parent with a parents-only feed record, and a D1-based rate limit of 10 sign-in attempts a minute per address); items 2, 7, 14, 15, 16 and 18 (milestone 3); items 4, 10, 11 and 12 (milestone 4). Item 3 waits for the sticker board in milestone 5.
+Built so far: items 1, 5 and 6 (milestone 1); items 8, 9 and 13 (milestone 2: removal, link replacement by either parent with a parents-only feed record, and a D1-based rate limit of 10 sign-in attempts a minute per address); items 2, 7, 14, 15, 16 and 18 (milestone 3); items 4, 10, 11 and 12 (milestone 4); items 3, 17 and 19 (milestone 5).
+
+**Look and feel, 2026-12-26:** the parents and grandparents approved the overall look and feel shown in the milestone 4 walkthrough. New screens reuse it.
 
 1. **Stickers run out before the dragon grows up (M1).** SPEC section 4 gives one sticker per skill level gained, "in the order of `STK`", and the prototype's `STK` has 12. Guardian needs total level 16, which is 15 levels gained, and Ancient needs 31. From the 13th level on there is no sticker to give, yet rule 1 says the hero never loses anything.
    *Proposed:* write at least 31 stickers (one per level up to Ancient), and after the list ends, repeat a generic "Level N" sticker so a level always pays one.
@@ -63,6 +65,9 @@ Built so far: items 1, 5 and 6 (milestone 1); items 8, 9 and 13 (milestone 2: re
 
 18. **The game title (M3).** The owner asked for a single setting.
     *Proposed (now in the schema and SPEC section 10):* `settings.game_title`, editable by parents.
+
+19. **A parent's Trips tab: read-only or editable? (M5)** SPEC section 8 says parents get "read-only Cards and Trips", but section 2 says parents edit the trips list.
+    *Chosen while the owner was away (2026-12-26), open to change:* section 2 wins. The parents' Trips tab edits the list, like the grandparents' page; the wish list stays the hero's. Cards stay read-only.
 
 ## Checked and consistent
 

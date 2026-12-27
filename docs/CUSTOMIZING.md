@@ -46,7 +46,7 @@ Trips are what grandparents and the hero look forward to together. Unlock thresh
 
 ## Optional modules
 
-- **Food field notes** (`settings.food_notes`, off by default). The hero writes reviews of foods they explored ("Suspicious, but interesting"). Notes earn nothing and are never shown to grandparents.
+- **Food field notes** (`settings.food_notes`, off by default; a parent turns it on under Settings). The hero writes reviews of foods they explored ("Suspicious, but interesting"). Notes earn nothing and are never shown to grandparents.
 - **Evening email to parents** (optional). It needs Cloudflare Email Service, and it only ever says how many quests are waiting.
 
 ## Keeping your details out of git

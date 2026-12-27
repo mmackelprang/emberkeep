@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "preact/hooks";
+import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import type { StateResponse } from "../shared/api.ts";
 import { exchangeToken } from "./api.ts";
 import { takeJoinToken } from "./join.ts";
@@ -55,6 +55,12 @@ const Game = ({ onSignedOut }: { onSignedOut: () => void }) => {
 const Shell = ({ state, stale, refresh }: { state: StateResponse; stale: boolean; refresh: () => Promise<void> }) => {
   const tabs = TABS[state.role];
   const tab = useTab(tabs);
+  // Switching tabs checks for news at once (a 304 when nothing changed), rather than waiting for the poll.
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    void refresh();
+  }, [tab]);
   return (
     <>
       <nav aria-label="Views">
