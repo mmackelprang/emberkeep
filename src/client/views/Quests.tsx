@@ -8,6 +8,7 @@ import { Scene, Skills, Story } from "../parts.tsx";
 import { Breather } from "./Breather.tsx";
 import { Completed } from "../Completed.tsx";
 import { Memes, Messages, TextForm } from "../talk.tsx";
+import { NoteForm, NoteList } from "../notes.tsx";
 
 const QuestRow = ({ q, onDone, busy }: { q: HeroQuest; onDone: (id: number) => void; busy: boolean }) => (
   <div class={`row ${q.today === "approved" ? "done" : ""}`}>
@@ -59,6 +60,14 @@ export const Quests = ({ s, refresh }: { s: HeroState; refresh: () => Promise<vo
     <>
       <Scene skin={s.dragonSkin} progress={s.progress} dragonName={s.dragonName} embers={s.embers} say={say ?? DRAGON_LINES[line % DRAGON_LINES.length] ?? ""} />
       <div class="wrap">
+        {s.cards.picksAvailable > 0 ? (
+          <div class="row pick">
+            <div>
+              <h3>You have a card to pick</h3>
+            </div>
+            <a href="#cards">Choose it</a>
+          </div>
+        ) : null}
         <Skills progress={s.progress} />
         <div class="cols">
           <div>
@@ -107,6 +116,14 @@ export const Quests = ({ s, refresh }: { s: HeroState; refresh: () => Promise<vo
               <Memes list={s.memes.slice(0, 5)} who="hero" after={async (r) => { setSay(r.message); await refresh(); }} />
               <TextForm id="meme" label="New question" placeholder="What is in the meme?" button="Send it" path="/memes" after={async (r) => { setSay(r.ok ? r.message : null); await refresh(); }} />
             </section>
+            {s.notes ? (
+              <section>
+                <h2>Field notes: food</h2>
+                <p>{s.dragonName} is reviewing human food and needs a second opinion. "Not today" is a perfectly good finding.</p>
+                <NoteList notes={s.notes} />
+                <NoteForm after={async (r) => { setSay(r.ok ? r.message : null); await refresh(); }} />
+              </section>
+            ) : null}
           </div>
         </div>
       </div>

@@ -33,7 +33,8 @@ describe("privacy for grandparents", () => {
       await env.DB.prepare("INSERT INTO completions (quest_id, day, status, skill, xp, embers, sent_at, decided_at) VALUES (?, ?, 'approved', 'calm', 10, 3, 'x', 'x')").bind(mastered.id, `2025-03-${i + 1}`).run();
     expect((await call("POST", `/api/quests/${mastered.id}/master`, { cookie: f.parentA })).status).toBe(200);
     await approveAll();
-    // A food note and a parent's message.
+    // A food note (with the module on, so parents and the hero do get notes) and a parent's message.
+    expect((await call("PATCH", "/api/settings", { cookie: f.parentA, body: { foodNotes: true } })).status).toBe(200);
     await env.DB.prepare("INSERT INTO food_notes (food, did, notes, verdict, created_at) VALUES (?, 'looked', ?, 'not_today', 'x')").bind(`${MARKER} soup`, `${MARKER} notes`).run();
     await call("POST", "/api/messages", { cookie: f.parentA, body: { text: `${MARKER} from a parent` } });
     // Something for every grandparent route to act on.

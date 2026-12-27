@@ -110,18 +110,18 @@ JSON under `/api`. Validate every body with a schema and cap text at 140 charact
 | `POST /api/rewards`, `DELETE /api/rewards/:id` | parent | `{ name, cost }`, cost 1 to 999. Removing keeps the row for past claims |
 | `POST /api/claims` | hero | `{ rewardId, requestId }`. Only if the balance covers it; a retry with the same `requestId` spends once |
 | `POST /api/claims/:id/given` | parent | |
-| `POST /api/cards` | hero | `{ cardId }`, must be one of the three offered |
-| `PUT /api/dragon` | hero | `{ skin }`, must be owned |
-| `PUT /api/board` | hero | All sticker positions, last write wins |
-| `POST /api/notes` | hero | Food field note |
+| `POST /api/cards` | hero | `{ cardId }`, must be one of the three offered (409 `not_offered`). The pick and its `card` feed entry share one guarded batch, so two tabs never pick more than earned (409 `no_pick`) |
+| `PUT /api/dragon` | hero | `{ skin }`, must be owned: the starter or a picked dragon card (409 `not_owned`) |
+| `PUT /api/board` | hero | `{ stickers: [{ id, x, y, angle }] }`: all sticker positions, last write wins. Only stickers the hero owns, each once; `x` and `y` 0 to 100, `angle` -45 to 45 |
+| `POST /api/notes` | hero | `{ food, did, notes?, verdict }`. Only while `food_notes` is on; otherwise 404 for everyone. Earns nothing and writes no feed entry |
 | `POST /api/memes` | hero | `{ text }` |
 | `POST /api/memes/:id/guess` | grandparent | `{ text }`. The first guess wins and locks the meme; a later one gets 409 |
 | `POST /api/memes/:id/verdict` | hero | `{ verdict }`: `correct`, `close` or `no`, once, after a guess. Writes a `meme` feed entry (owner, 2026-12-22) |
 | `GET /api/completed` | signed in | Approved quests, newest first, 30 a page (`?before=<id>` for more). Hero and parents see all, and parents see who approved. Grandparents see only quests that are shared now (owner, 2026-12-22) |
 | `POST /api/messages` | parent, grandparent | `{ text }`. The sender is whoever is signed in. The hero and parents read every message; grandparents read every grandparent's message, never the parents' (owner, 2026-12-22) |
-| `POST /api/trips`, `DELETE /api/trips/:id` | parent, grandparent | |
-| `PUT /api/wishes/:tripId`, `DELETE /api/wishes/:tripId` | hero | |
-| `PATCH /api/settings` | parent | Names, game title, time zone, school break |
+| `POST /api/trips`, `DELETE /api/trips/:id` | parent, grandparent | `{ tier, name, details?, endsOn? }`. A trip with `endsOn` drops off every list the day after. Removing keeps the row and clears its wish |
+| `PUT /api/wishes/:id`, `DELETE /api/wishes/:id` | hero | `:id` is the trip. Adding writes one `wish` feed entry, however many times it is tapped |
+| `PATCH /api/settings` | parent | Names, game title, time zone, school break, `foodNotes`, and `tierLabels` (`day`, `weekend`, `big`, up to 60 characters each) |
 | `GET /api/people` | parent | Active people: id, name, role |
 | `POST /api/people/:id/link` | parent | Replaces a link and returns the new one once |
 | `DELETE /api/people/:id` | parent | Removes someone's access. Not yourself, not the hero (SPEC-REVIEW item 8) |
@@ -145,7 +145,7 @@ Also required:
 
 ## 8. Screens
 
-Port them from the prototype. The hero gets Quests, Cards, Stickers and Trips. A parent gets Parents, plus read-only Cards and Trips. A grandparent gets one page. Drop the sample-progress bar, "Start a new game" and "Skip to tomorrow".
+Port them from the prototype. The hero gets Quests, Cards, Stickers and Trips. A parent gets Parents, plus read-only Cards and a Trips tab where they edit the list and see the wish list (SPEC-REVIEW item 19). A grandparent gets one page, trips included. Drop the sample-progress bar, "Start a new game" and "Skip to tomorrow".
 
 - Portrait tablet at 800x1280 is the main target. Nothing scrolls sideways at 360 pixels.
 - Touch targets at least 44 pixels, body text at least 16 pixels, visible focus, WCAG AA contrast.

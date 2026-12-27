@@ -3,6 +3,7 @@
 import type { SkinId } from "../content/dragon.ts";
 import type { SkillId } from "../content/skills.ts";
 import type { Role } from "./people.ts";
+import type { TripTier } from "../content/trips.ts";
 import type { QuestKind, StageIndex } from "./rules.ts";
 
 export interface ErrorResponse {
@@ -62,6 +63,32 @@ export interface MemeView { id: number; text: string; guess: string | null; gues
 
 export interface MessageView { id: number; from: string; text: string; at: string }
 
+/** A family's own name or note for a card, replacing the built-in one (card_overrides). */
+export interface CardText { id: string; name: string | null; note: string | null }
+
+export interface CardsView {
+  /** Card ids the hero owns, the starter first, then in the order picked. */
+  owned: string[];
+  /** The three (or fewer) cards to choose from now; empty when no pick is available. */
+  offer: string[];
+  picksAvailable: number;
+  /** Approved quests until the next pick, or null once every card is owned. */
+  nextPickIn: number | null;
+  overrides: CardText[];
+}
+
+/** A sticker the hero owns. Mastered private quests show only their skill (SPEC-REVIEW item 3). */
+export interface StickerView { id: string; label: string; mastered: boolean }
+export interface BoardSpot { id: string; x: number; y: number; angle: number }
+
+export interface TripView { id: number; tier: TripTier; name: string; details: string; endsOn: string | null; wished: boolean }
+export interface TripTierView { id: TripTier; name: string; label: string; steps: number; unlocked: boolean; toGo: number }
+export interface TripsView { tiers: TripTierView[]; trips: TripView[] }
+
+export type FoodDid = "looked" | "touched" | "smelled" | "tasted";
+export type FoodVerdict = "return" | "suspicious" | "not_today" | "banned";
+export interface FoodNoteView { id: number; food: string; did: FoodDid; notes: string; verdict: FoodVerdict; at: string }
+
 export interface HeroState {
   role: "hero";
   me: Me;
@@ -77,7 +104,13 @@ export interface HeroState {
   breatherQuest: boolean;
   rewards: RewardView[];
   claimsWaiting: { id: number; name: string }[];
-  picksAvailable: number;
+  cards: CardsView;
+  stickers: StickerView[];
+  /** Positions of stickers on the board; only stickers the hero owns. */
+  board: BoardSpot[];
+  trips: TripsView;
+  /** Food field notes, or null when the module is off (settings.food_notes). */
+  notes: FoodNoteView[] | null;
   messages: MessageView[];
   memes: MemeView[];
 }
@@ -109,12 +142,15 @@ export interface SettingsView {
   dragonName: string;
   timezone: string;
   schoolBreak: boolean;
+  foodNotes: boolean;
+  tierLabels: Record<TripTier, string>;
 }
 
 export interface ParentState {
   role: "parent";
   me: Me;
   title: string;
+  dragonSkin: SkinId;
   settings: SettingsView;
   day: string;
   progress: ProgressView;
@@ -127,6 +163,10 @@ export interface ParentState {
   feed: FeedEntry[];
   messages: MessageView[];
   memes: MemeView[];
+  cards: CardsView;
+  trips: TripsView;
+  /** Food field notes, or null when the module is off. */
+  notes: FoodNoteView[] | null;
 }
 
 export interface GrandparentState {
@@ -144,6 +184,8 @@ export interface GrandparentState {
   memes: MemeView[];
   /** Messages from every grandparent, never the parents'. */
   messages: MessageView[];
+  /** Trips and the hero's wish list. Never food notes (docs/RULES.md rule 3). */
+  trips: TripsView;
 }
 
 export type StateResponse = HeroState | ParentState | GrandparentState;

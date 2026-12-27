@@ -30,13 +30,14 @@ You get four tabs: **Quests**, **Cards**, **Stickers** and **Trips**.
 
 ## Parents
 
-You get the **Parents** tab, plus read-only Cards and Trips.
+You get the **Parents** tab, a read-only **Cards** tab, and a **Trips** tab where you add and remove trip ideas and see the hero's wish list.
 
 - **Waiting for you** lists finished quests. **Approve** pays XP and embers. **Talk first** sends a quest back at no cost. If two parents tap at once, it still pays only once.
 - **Quests.** Add, edit, pause or delete. Mark each one **Private** (only you and the hero see it) or **Shared** (it can appear in grandparents' conversation starters). New quests start private. Keep daily quests to three or four.
 - **Mastery.** After 20 approvals a quest can be **mastered**. It leaves the hero's list for good and becomes a sticker.
 - **Rewards.** Add rewards with an ember cost, and mark claimed rewards as given.
-- **Settings.** The hero's name, the dragon's name, the game's title (the hero may want to rename it), the time zone, and the school break switch.
+- **Settings.** The hero's name, the dragon's name, the game's title (the hero may want to rename it), the time zone, the school break switch, the optional food field notes switch, and the short line under each trip size.
+- **Food field notes** (only if you turn them on). Read the hero's food reviews. Never shown to grandparents.
 - **People.** Replace anyone's link, or remove someone's access.
 
 ## Grandparents and relatives

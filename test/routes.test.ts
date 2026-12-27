@@ -33,6 +33,14 @@ const EXPECTED: Record<string, readonly Who[]> = {
   "GET /api/people": ["parent"],
   "POST /api/people/:id/link": ["parent"],
   "DELETE /api/people/:id": ["parent"],
+  "POST /api/cards": ["hero"],
+  "PUT /api/dragon": ["hero"],
+  "PUT /api/board": ["hero"],
+  "POST /api/trips": ["parent", "grandparent"],
+  "DELETE /api/trips/:id": ["parent", "grandparent"],
+  "PUT /api/wishes/:id": ["hero"],
+  "DELETE /api/wishes/:id": ["hero"],
+  "POST /api/notes": ["hero"],
 };
 
 const key = (method: string, path: string) => `${method} ${path.startsWith("/api") ? path : `/api${path}`}`;

@@ -3,12 +3,14 @@
 import type { TargetedEvent } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { SKILL_IDS, SKILLS, type SkillId } from "../../content/skills.ts";
+import { TRIP_TIER_IDS, TRIP_TIERS } from "../../content/trips.ts";
 import type { LinkResponse, Me, ParentQuest, ParentState, PeopleResponse } from "../../shared/api.ts";
 import type { QuestKind } from "../../shared/rules.ts";
 import { send, type Result } from "../net.ts";
 import { Alert, useForm } from "../parts.tsx";
 import { Memes, Messages, TextForm } from "../talk.tsx";
 import { Completed } from "../Completed.tsx";
+import { NoteList } from "../notes.tsx";
 
 type Refresh = () => Promise<void>;
 const KIND_LABEL: Record<QuestKind, string> = { day: "Daily", school: "School days", side: "Side" };
@@ -160,7 +162,37 @@ const Settings = ({ s, after }: { s: ParentState; after: (r: Result) => Promise<
         <input type="checkbox" checked={s.settings.schoolBreak} onChange={(e) => void send("PATCH", "/settings", { schoolBreak: e.currentTarget.checked }).then((r) => { f.setError(r.ok ? null : r.message); return after(r); })} />
         School break (school-day quests are hidden)
       </label>
+      <label class="check">
+        <input type="checkbox" checked={s.settings.foodNotes} onChange={(e) => void send("PATCH", "/settings", { foodNotes: e.currentTarget.checked }).then((r) => { f.setError(r.ok ? null : r.message); return after(r); })} />
+        Food field notes (optional; never shown to grandparents)
+      </label>
+      <TierLabels s={s} after={after} />
     </section>
+  );
+};
+
+const TierLabels = ({ s, after }: { s: ParentState; after: (r: Result) => Promise<void> }) => {
+  const f = useForm({ day: s.settings.tierLabels.day, weekend: s.settings.tierLabels.weekend, big: s.settings.tierLabels.big });
+  const save = async () => {
+    f.setBusy(true);
+    const r = await send("PATCH", "/settings", { tierLabels: f.values });
+    f.setBusy(false);
+    f.setError(r.ok ? null : r.message);
+    await after(r);
+  };
+  return (
+    <form onSubmit={submit(() => void save())}>
+      <h3>Trip sizes</h3>
+      <p class="small">A short line under each size, such as "Close to home".</p>
+      {TRIP_TIER_IDS.map((t) => (
+        <div key={t}>
+          <label for={`tl-${t}`}>{TRIP_TIERS[t].name}</label>
+          <input id={`tl-${t}`} maxLength={60} {...f.field(t)} />
+        </div>
+      ))}
+      <Alert text={f.error} />
+      <button disabled={f.busy}>Save trip sizes</button>
+    </form>
   );
 };
 
@@ -324,6 +356,13 @@ export const Parents = ({ s, refresh }: { s: ParentState; refresh: Refresh }) =>
             <TextForm id="pmsg" label={`Message to ${s.settings.heroName}`} placeholder="Proud of you today." button="Send" path="/messages" after={after} />
           </section>
           <Messages list={s.messages} title="All messages" />
+          {s.notes ? (
+            <section>
+              <h2>Food field notes</h2>
+              <p class="small">Looking, touching and smelling count as much as tasting. Praise the curiosity, not the bite, and let "no thanks" be the end of it.</p>
+              {s.notes.length ? <NoteList notes={s.notes} /> : <p>No reports yet.</p>}
+            </section>
+          ) : null}
           {s.memes.length ? (
             <section>
               <h2>Meme exams</h2>
